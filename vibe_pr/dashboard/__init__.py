@@ -1,0 +1,3 @@
+"""
+VibePR Dashboard package.
+"""

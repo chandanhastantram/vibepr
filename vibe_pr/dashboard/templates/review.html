@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review #{{ review.id }} — VibePR</title>
+    <meta name="description" content="VibePR review detail for {{ review.pr_title }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <a href="/" class="nav-link-home">
+                <span class="brand-icon">⚡</span>
+                <span class="brand-text">VibePR</span>
+            </a>
+            <span class="brand-badge">Review #{{ review.id }}</span>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- PR Header -->
+        <section class="review-header">
+            <h1 id="review-title">{{ review.pr_title or 'Untitled Review' }}</h1>
+            <div class="review-meta">
+                {% if review.pr_author %}
+                    <span class="meta-item">👤 {{ review.pr_author }}</span>
+                {% endif %}
+                {% if review.repo %}
+                    <span class="meta-item">📦 {{ review.repo }}</span>
+                {% endif %}
+                {% if review.pr_url and not review.pr_url.startswith('local://') %}
+                    <a href="{{ review.pr_url }}" class="meta-item meta-link" target="_blank">🔗 View on GitHub</a>
+                {% endif %}
+                <span class="meta-item">📅 {{ review.reviewed_at[:16] if review.reviewed_at else '—' }}</span>
+            </div>
+        </section>
+
+        <!-- Verdict -->
+        <section class="verdict-section">
+            {% if review.verdict == 'APPROVE' %}
+                <div class="verdict-card verdict-approve">
+                    <span class="verdict-icon">✅</span>
+                    <span class="verdict-text">APPROVED — Ready to merge</span>
+                </div>
+            {% elif review.verdict == 'REQUEST_CHANGES' %}
+                <div class="verdict-card verdict-changes">
+                    <span class="verdict-icon">❌</span>
+                    <span class="verdict-text">CHANGES REQUESTED — Must fix before merge</span>
+                </div>
+            {% else %}
+                <div class="verdict-card verdict-comment">
+                    <span class="verdict-icon">💬</span>
+                    <span class="verdict-text">COMMENT — Review findings attached</span>
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- Stats Row -->
+        <section class="stats-grid stats-mini">
+            <div class="stat-card stat-danger">
+                <div class="stat-value">{{ review.blockers or 0 }}</div>
+                <div class="stat-label">Blockers</div>
+            </div>
+            <div class="stat-card stat-warning">
+                <div class="stat-value">{{ review.warnings or 0 }}</div>
+                <div class="stat-label">Warnings</div>
+            </div>
+            <div class="stat-card stat-info">
+                <div class="stat-value">{{ review.suggestions or 0 }}</div>
+                <div class="stat-label">Suggestions</div>
+            </div>
+            <div class="stat-card stat-success">
+                <div class="stat-value">{{ review.praises or 0 }}</div>
+                <div class="stat-label">Praises</div>
+            </div>
+        </section>
+
+        <!-- Summary -->
+        {% if review.summary %}
+        <section class="summary-section">
+            <h2>📋 Summary</h2>
+            <p class="summary-text">{{ review.summary }}</p>
+        </section>
+        {% endif %}
+
+        <!-- Findings -->
+        {% if review.review_data and review.review_data.findings %}
+        <section class="findings-section">
+            <h2>🔍 Findings</h2>
+            {% for finding in review.review_data.findings %}
+            <div class="finding-card finding-{{ finding.level | lower }}" id="finding-{{ loop.index }}">
+                <div class="finding-header">
+                    <span class="finding-level level-{{ finding.level | lower }}">
+                        {% if finding.level == 'BLOCKER' %}🔴{% elif finding.level == 'WARNING' %}🟡{% elif finding.level == 'SUGGESTION' %}🔵{% else %}🟢{% endif %}
+                        {{ finding.level }}
+                    </span>
+                    <span class="finding-file">{{ finding.file }}{% if finding.line %}:{{ finding.line }}{% endif %}</span>
+                </div>
+                <div class="finding-body">
+                    <h3 class="finding-issue">{{ finding.issue }}</h3>
+                    {% if finding.detail %}
+                    <p class="finding-detail">{{ finding.detail }}</p>
+                    {% endif %}
+                    {% if finding.fix %}
+                    <div class="finding-fix">
+                        <span class="fix-label">💡 Fix:</span>
+                        <span class="fix-text">{{ finding.fix }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
+    </main>
+
+    <footer class="footer">
+        <p>⚡ Powered by <strong>VibePR</strong> v1.0.0</p>
+    </footer>
+</body>
+</html>

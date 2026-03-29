@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VibePR Dashboard</title>
+    <meta name="description" content="VibePR — AI-Powered PR Review Dashboard">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="brand-icon">⚡</span>
+            <span class="brand-text">VibePR</span>
+            <span class="brand-badge">Dashboard</span>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- Stats Cards -->
+        <section class="stats-grid" id="stats-grid">
+            <div class="stat-card stat-primary">
+                <div class="stat-icon">📊</div>
+                <div class="stat-value">{{ stats.get('total_reviews', 0) }}</div>
+                <div class="stat-label">Total Reviews</div>
+            </div>
+            <div class="stat-card stat-danger">
+                <div class="stat-icon">🔴</div>
+                <div class="stat-value">{{ stats.get('total_blockers', 0) }}</div>
+                <div class="stat-label">Blockers Caught</div>
+            </div>
+            <div class="stat-card stat-warning">
+                <div class="stat-icon">🟡</div>
+                <div class="stat-value">{{ stats.get('total_warnings', 0) }}</div>
+                <div class="stat-label">Warnings</div>
+            </div>
+            <div class="stat-card stat-success">
+                <div class="stat-icon">🟢</div>
+                <div class="stat-value">{{ stats.get('total_praises', 0) }}</div>
+                <div class="stat-label">Praises</div>
+            </div>
+            <div class="stat-card stat-info">
+                <div class="stat-icon">📁</div>
+                <div class="stat-value">{{ stats.get('repos_reviewed', 0) }}</div>
+                <div class="stat-label">Repos Reviewed</div>
+            </div>
+            <div class="stat-card stat-neutral">
+                <div class="stat-icon">⏱️</div>
+                <div class="stat-value">{{ "%.1f"|format(stats.get('avg_duration', 0)) }}s</div>
+                <div class="stat-label">Avg Duration</div>
+            </div>
+        </section>
+
+        <!-- Reviews Table -->
+        <section class="reviews-section">
+            <div class="section-header">
+                <h2>📜 Recent Reviews</h2>
+            </div>
+
+            {% if reviews %}
+            <div class="reviews-table-wrapper">
+                <table class="reviews-table" id="reviews-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>PR</th>
+                            <th>Repo</th>
+                            <th>Verdict</th>
+                            <th>🔴</th>
+                            <th>🟡</th>
+                            <th>🔵</th>
+                            <th>🟢</th>
+                            <th>Files</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in reviews %}
+                        <tr class="review-row" onclick="window.location='/review/{{ r.id }}'">
+                            <td class="cell-id">{{ r.id }}</td>
+                            <td class="cell-title">{{ r.pr_title[:50] if r.pr_title else '—' }}</td>
+                            <td class="cell-repo">{{ r.repo or '—' }}</td>
+                            <td class="cell-verdict">
+                                {% if r.verdict == 'APPROVE' %}
+                                    <span class="verdict-badge badge-approve">✅ Approve</span>
+                                {% elif r.verdict == 'REQUEST_CHANGES' %}
+                                    <span class="verdict-badge badge-changes">❌ Changes</span>
+                                {% else %}
+                                    <span class="verdict-badge badge-comment">💬 Comment</span>
+                                {% endif %}
+                            </td>
+                            <td class="cell-stat cell-blocker">{{ r.blockers or 0 }}</td>
+                            <td class="cell-stat cell-warning">{{ r.warnings or 0 }}</td>
+                            <td class="cell-stat cell-suggestion">{{ r.suggestions or 0 }}</td>
+                            <td class="cell-stat cell-praise">{{ r.praises or 0 }}</td>
+                            <td class="cell-stat">{{ r.total_files or 0 }}</td>
+                            <td class="cell-date">{{ r.reviewed_at[:10] if r.reviewed_at else '—' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">🔍</div>
+                <h3>No reviews yet</h3>
+                <p>Run <code>vibepr review</code> to create your first review</p>
+            </div>
+            {% endif %}
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>⚡ Powered by <strong>VibePR</strong> v1.0.0</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

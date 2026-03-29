@@ -1,0 +1,50 @@
+# VibePR Configuration
+# Place this file in your project root or home directory (~/.vibepr.yml)
+
+github:
+  # Personal Access Token (or set GITHUB_TOKEN env var)
+  token: ""
+
+llm:
+  # Provider: "openai", "anthropic", or "none" (static analysis only)
+  provider: "none"
+  # API key (or set OPENAI_API_KEY / ANTHROPIC_API_KEY env var)
+  api_key: ""
+  # Model to use
+  model: "gpt-4o"
+  # Max tokens for LLM response
+  max_tokens: 4096
+
+review:
+  # Enable/disable analyzer categories
+  security: true
+  logic: true
+  performance: true
+  maintainability: true
+  # Minimum finding level to report: "blocker", "warning", "suggestion", "praise"
+  min_level: "suggestion"
+  # Max findings per file (0 = unlimited)
+  max_findings_per_file: 0
+  # File patterns to ignore (glob)
+  ignore_patterns:
+    - "*.min.js"
+    - "*.min.css"
+    - "package-lock.json"
+    - "yarn.lock"
+    - "*.lock"
+    - "*.generated.*"
+
+output:
+  # Default format: "terminal", "json", "markdown"
+  format: "terminal"
+  # Show praise findings
+  show_praise: true
+  # Use color in terminal output
+  color: true
+
+dashboard:
+  # Host and port for web dashboard
+  host: "127.0.0.1"
+  port: 8777
+  # Database path for review history
+  db_path: "~/.vibepr/reviews.db"

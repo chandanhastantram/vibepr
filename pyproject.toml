@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vibepr"
+version = "1.0.0"
+description = "AI-powered PR review agent that reviews pull requests with the depth of a senior engineer"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "VibePR Contributors"}
+]
+keywords = ["code-review", "pull-request", "static-analysis", "ai", "github", "security"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Testing",
+]
+
+dependencies = [
+    "click>=8.1",
+    "rich>=13.0",
+    "PyGithub>=2.1",
+    "unidiff>=0.7",
+    "pydantic>=2.0",
+    "pyyaml>=6.0",
+    "openai>=1.0",
+    "anthropic>=0.18",
+    "flask>=3.0",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.3",
+]
+
+[project.scripts]
+vibepr = "vibe_pr.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/chandanhastantram/vibepr"
+Repository = "https://github.com/chandanhastantram/vibepr"
+Issues = "https://github.com/chandanhastantram/vibepr/issues"
+
+[tool.setuptools.packages.find]
+include = ["vibe_pr*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
